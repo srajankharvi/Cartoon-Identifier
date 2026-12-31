@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime Identifier</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --high-bg: #ecfdf5;
+      --high-text: #065f46;
+      --high-border: #a7f3d0;
+      --medium-bg: #fffbeb;
+      --medium-text: #92400e;
+      --medium-border: #fde68a;
+      --low-bg: #fef2f2;
+      --low-text: #991b1b;
+      --low-border: #fecaca;
+      --shadow: 0 12px 32px rgba(17, 24, 39, 0.06), 0 2px 6px rgba(17, 24, 39, 0.03);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top left, #e0edff 0%, transparent 40%),
+        radial-gradient(circle at top right, #f3e8ff 0%, transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.04);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      letter-spacing: -0.025em;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 10px auto 0;
+      max-width: 540px;
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 24px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+
+    .dropzone-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .dropzone-hint {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .preview-section {
+      display: none;
+      margin-top: 22px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .preview-section.visible {
+      display: block;
+    }
+
+    .preview-frame {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--surface-muted);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .preview-frame img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 8px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .file-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .link-btn:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 300px;
+      padding: 13px 24px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .btn-primary.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .error-banner {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    .result-card {
+      display: none;
+    }
+
+    .result-card.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .result-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .result-name {
+      margin: 0;
+      font-size: clamp(1.45rem, 3vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .result-character {
+      margin: 6px 0 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .confidence-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .confidence-high {
+      background: var(--high-bg);
+      color: var(--high-text);
+      border-color: var(--high-border);
+    }
+
+    .confidence-medium {
+      background: var(--medium-bg);
+      color: var(--medium-text);
+      border-color: var(--medium-border);
+    }
+
+    .confidence-low {
+      background: var(--low-bg);
+      color: var(--low-text);
+      border-color: var(--low-border);
+    }
+
+    .result-description {
+      margin: 0 0 20px;
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .section-block {
+      margin-bottom: 20px;
+    }
+
+    .section-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .clue-list {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--text-secondary);
+    }
+
+    .clue-list li {
+      margin-bottom: 6px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .detail-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .detail-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .detail-value {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .not-anime-box {
+      text-align: center;
+      padding: 12px 6px;
+    }
+
+    .not-anime-title {
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .not-anime-text {
+      margin: 0 auto;
+      max-width: 560px;
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .privacy-note {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 24px 14px 48px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .dropzone {
+        padding: 28px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="brand-badge">Anime Identifier</div>
+      <h1>Identify any anime or cartoon</h1>
+      <p class="subtitle">
+        Upload a JPG, PNG, or WEBP photo to identify the anime or cartoon name, character name, visible clues, and possible alternatives.
+      </p>
+    </header>
+
+    <section class="card" aria-label="Upload photo">
+      <div class="dropzone" id="dropzone">
+        <input
+          type="file"
+          id="photoInput"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+          aria-label="Choose a JPG, PNG, or WEBP image"
+        />
+        <div class="upload-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </div>
+        <p class="dropzone-title">Click to choose a photo or drag and drop</p>
+        <p class="dropzone-hint">Supports JPG, PNG, and WEBP &bull; Max 12 MB</p>
+      </div>
+
+      <div class="error-banner" id="errorBanner" role="alert"></div>
+
+      <div class="preview-section" id="previewSection">
+        <div class="preview-frame">
+          <img id="previewImage" alt="Selected photo preview" />
+        </div>
+        <div class="file-meta">
+          <span id="fileInfo"></span>
+          <button type="button" class="link-btn" id="clearBtn">Remove photo</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="identifyBtn" disabled>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="identifyBtnText">Identify Anime</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card result-card" id="resultCard" aria-live="polite"></section>
+
+    <p class="privacy-note">
+      Photos are resized and stripped of metadata in memory only. Uploaded images are never saved on disk.
+    </p>
+  </main>
+
+  <script>
+    const MAX_SIZE_BYTES = 12 * 1024 * 1024;
+    const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
+    const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+    const dropzone = document.getElementById("dropzone");
+    const photoInput = document.getElementById("photoInput");
+    const previewSection = document.getElementById("previewSection");
+    const previewImage = document.getElementById("previewImage");
+    const fileInfo = document.getElementById("fileInfo");
+    const clearBtn = document.getElementById("clearBtn");
+    const identifyBtn = document.getElementById("identifyBtn");
+    const identifyBtnText = document.getElementById("identifyBtnText");
+    const errorBanner = document.getElementById("errorBanner");
+    const resultCard = document.getElementById("resultCard");
+
+    let selectedFile = null;
+    let previewObjectUrl = null;
+
+    function showError(message) {
+      errorBanner.textContent = message;
+      errorBanner.classList.add("visible");
+    }
+
+    function clearError() {
+      errorBanner.textContent = "";
+      errorBanner.classList.remove("visible");
+    }
+
+    function clearResult() {
+      resultCard.innerHTML = "";
+      resultCard.classList.remove("visible");
+    }
+
+    function revokePreviewUrl() {
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function validateFile(file) {
+      const nameParts = file.name.split(".");
+      const ext = nameParts.length > 1 ? nameParts.pop().toLowerCase() : "";
+      const validExt = ALLOWED_EXTENSIONS.includes(ext);
+      const validMime = !file.type || ALLOWED_MIME_TYPES.includes(file.type.toLowerCase());
+
+      if (!validExt || !validMime) {
+        return "Unsupported file format. Please select a JPG, PNG, or WEBP photo.";
+      }
+
+      if (file.size > MAX_SIZE_BYTES) {
+        return "This photo is larger than 12 MB. Please choose a smaller image.";
+      }
+
+      return null;
+    }
+
+    function resetSelection() {
+      selectedFile = null;
+      photoInput.value = "";
+      revokePreviewUrl();
+      previewImage.removeAttribute("src");
+      previewSection.classList.remove("visible");
+      fileInfo.textContent = "";
+      identifyBtn.disabled = true;
+    }
+
+    function handleFileSelected(file) {
+      clearError();
+      clearResult();
+
+      if (!file) {
+        resetSelection();
+        return;
+      }
+
+      const error = validateFile(file);
+      if (error) {
+        resetSelection();
+        showError(error);
+        return;
+      }
+
+      selectedFile = file;
+      revokePreviewUrl();
+      previewObjectUrl = URL.createObjectURL(file);
+      previewImage.src = previewObjectUrl;
+      fileInfo.textContent = `${file.name} (${formatFileSize(file.size)})`;
+      previewSection.classList.add("visible");
+      identifyBtn.disabled = false;
+    }
+
+    function setLoading(isLoading) {
+      identifyBtn.disabled = isLoading || !selectedFile;
+      identifyBtn.classList.toggle("loading", isLoading);
+      identifyBtnText.textContent = isLoading ? "Identifying..." : "Identify Anime";
+    }
+
+    function createEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function renderResult(data) {
+      resultCard.innerHTML = "";
+
+      if (!data.is_anime) {
+        const box = createEl("div", "not-anime-box");
+        box.appendChild(createEl("div", "result-eyebrow", "Result"));
+        box.appendChild(createEl("h2", "not-anime-title", "This doesn't look like an anime or cartoon"));
+        box.appendChild(
+          createEl(
+            "p",
+            "not-anime-text",
+            data.what_it_shows || "The uploaded image does not appear to show an anime or cartoon."
+          )
+        );
+        resultCard.appendChild(box);
+        resultCard.classList.add("visible");
+        return;
+      }
+
+      const header = createEl("div", "result-header");
+      const titleGroup = document.createElement("div");
+      titleGroup.appendChild(createEl("div", "result-eyebrow", "Anime / Cartoon"));
+      titleGroup.appendChild(createEl("h2", "result-name", data.name || "Unknown Anime / Cartoon"));
+      if (data.character_name) {
+        titleGroup.appendChild(
+          createEl("p", "result-character", `Character: ${data.character_name}`)
+        );
+      }
+      header.appendChild(titleGroup);
+
+      const level = (data.confidence || "Low").toLowerCase();
+      const badgeClass =
+        level === "high"
+          ? "confidence-high"
+          : level === "medium"
+            ? "confidence-medium"
+            : "confidence-low";
+      header.appendChild(
+        createEl("span", `confidence-badge ${badgeClass}`, `${data.confidence || "Low"} Confidence`)
+      );
+      resultCard.appendChild(header);
+
+      const summaryText = data.description || data.what_it_shows;
+      if (summaryText) {
+        resultCard.appendChild(createEl("p", "result-description", summaryText));
+      }
+
+      if (Array.isArray(data.clues) && data.clues.length > 0) {
+        const block = createEl("div", "section-block");
+        block.appendChild(createEl("h3", "section-title", "Visible Clues"));
+        const list = createEl("ul", "clue-list");
+        data.clues.forEach((clue) => {
+          list.appendChild(createEl("li", "", clue));
+        });
+        block.appendChild(list);
+        resultCard.appendChild(block);
+      }
+
+      if (Array.isArray(data.could_also_be) && data.could_also_be.length > 0) {
+        const block = createEl("div", "section-block");
+        block.appendChild(createEl("h3", "section-title", "Could Also Be"));
+        const chips = createEl("div", "chip-group");
+        data.could_also_be.forEach((alt) => {
+          chips.appendChild(createEl("span", "chip", alt));
+        });
+        block.appendChild(chips);
+        resultCard.appendChild(block);
+      }
+
+      const detailItems = [];
+      if (data.when) detailItems.push(["When", data.when]);
+      if (data.where) detailItems.push(["Where", data.where]);
+      if (Array.isArray(data.traditions) && data.traditions.length > 0) {
+        detailItems.push(["Traditions", data.traditions.join(", ")]);
+      }
+      if (Array.isArray(data.foods) && data.foods.length > 0) {
+        detailItems.push(["Foods", data.foods.join(", ")]);
+      }
+      if (data.greeting) detailItems.push(["Greeting", data.greeting]);
+
+      if (detailItems.length > 0) {
+        const grid = createEl("div", "details-grid");
+        detailItems.forEach(([label, value]) => {
+          const box = createEl("div", "detail-box");
+          box.appendChild(createEl("div", "detail-label", label));
+          box.appendChild(createEl("p", "detail-value", value));
+          grid.appendChild(box);
+        });
+        resultCard.appendChild(grid);
+      }
+
+      resultCard.classList.add("visible");
+    }
+
+    photoInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      handleFileSelected(file);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      clearError();
+      clearResult();
+      resetSelection();
+    });
+
+    ["dragenter", "dragover"].forEach((eventName) => {
+      dropzone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((eventName) => {
+      dropzone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropzone.classList.remove("dragover");
+      });
+    });
+
+    dropzone.addEventListener("drop", (event) => {
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) {
+        handleFileSelected(file);
+      }
+    });
+
+    identifyBtn.addEventListener("click", async () => {
+      if (!selectedFile) {
+        showError("Please select a photo first.");
+        return;
+      }
+
+      clearError();
+      clearResult();
+      setLoading(true);
+
+      try {
+        const formData = new FormData();
+        formData.append("photo", selectedFile);
+
+        const response = await fetch("/identify", {
+          method: "POST",
+          body: formData,
+        });
+
+        let data = {};
+        try {
+          data = await response.json();
+        } catch (_err) {
+          throw new Error("Received an unexpected response from the server.");
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to identify this photo. Please try again.");
+        }
+
+        renderResult(data);
+      } catch (err) {
+        if (err instanceof TypeError) {
+          showError("Could not reach the server. Please check your internet connection and make sure the app is running.");
+        } else {
+          showError(err.message || "Something went wrong. Please try again.");
+        }
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
